@@ -2,21 +2,13 @@
 Changelog for package logging_demo
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.38.2 (2026-12-09)
--------------------
-* logging_demo: add README (`#826 <https://github.com/ros2/demos/issues/826>`_)
-* logging_demo: return early when setting the logger level fails (`#825 <https://github.com/ros2/demos/issues/825>`_)
-  If rcutils_logging_set_logger_level() failed, the config_logger service set response->success to false but then fell through and overwrote it with true, so callers were told the call succeeded. Add the missing return, matching the other error branches.
-* Contributors: Yuvraj Gupta
+0.37.11 (2026-12-09)
+--------------------
 
-0.38.1 (2026-10-23)
--------------------
-* Use the SPDX identifier Apache-2.0 in license declarations (`#809 <https://github.com/ros2/demos//issues/809>`_)
-* granular rclcpp/rclcpp.hpp and include what you use (`#806 <https://github.com/ros2/demos//issues/806>`_)
-* Use std::endian (`#783 <https://github.com/ros2/demos//issues/783>`_)
-* Contributors: Alejandro Hernández Cordero, Maurice Alexander Purnawan, Michael Carroll
+0.37.10 (2026-10-23)
+--------------------
 
-0.38.0 (2026-05-07)
+0.37.9 (2026-07-06)
 -------------------
 
 0.37.7 (2026-03-24)

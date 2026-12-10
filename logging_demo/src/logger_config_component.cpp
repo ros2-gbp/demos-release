@@ -14,14 +14,12 @@
 
 #include "logging_demo/logger_config_component.hpp"
 
+#include <cinttypes>
 #include <iostream>
 #include <memory>
 
 #include "logging_demo/srv/config_logger.hpp"
-#include "rcl/allocator.h"
-#include "rclcpp/logging.hpp"
-#include "rclcpp/node.hpp"
-#include "rclcpp/node_options.hpp"
+#include "rclcpp/rclcpp.hpp"
 #include "rcutils/error_handling.h"
 #include "rcutils/logging.h"
 
@@ -76,7 +74,6 @@ LoggerConfig::handle_logger_config_request(
       this->get_logger(), "Error setting severity: %s", rcutils_get_error_string().str);
     rcutils_reset_error();
     response->success = false;
-    return;
   }
   response->success = true;
 }

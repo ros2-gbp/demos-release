@@ -2,33 +2,19 @@
 Changelog for package topic_monitor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.38.2 (2026-12-09)
--------------------
-* Handle ExternalShutdownException. (`#828 <https://github.com/ros2/demos/issues/828>`_)
-  Catch ExternalShutdownException (and KeyboardInterrupt) in the
-  topic_monitor scripts so that they exit cleanly on SIGINT/SIGTERM
-  instead of printing a traceback.
-  In data_publisher, only install the rclpy SIGTERM handler, so that
-  SIGINT becomes a plain KeyboardInterrupt while the context is still
-  valid.  That lets us publish the final -1 "offline" message outside
-  of the exception handler, from the same place as the --end-after
-  path, without racing against the context being shut down.
-  While we are in here, switch data_publisher to the rclpy.init()
-  context manager so the context is always shut down on exit.
-  Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com>
-* Contributors: Chris Lalancette
+0.37.11 (2026-12-09)
+--------------------
 
-0.38.1 (2026-10-23)
--------------------
-* Use the SPDX identifier Apache-2.0 in license declarations (`#809 <https://github.com/ros2/demos//issues/809>`_)
-* add python3-matplotlib in exec_depend. (`#804 <https://github.com/ros2/demos//issues/804>`_)
-* topic_monitor: Fix mypy failure on missing/untyped matplotlib (`#794 <https://github.com/ros2/demos//issues/794>`_)
-* Contributors: Michael Carroll, Tomoya Fujita
+0.37.10 (2026-10-23)
+--------------------
+* add python3-matplotlib in exec_depend. (`#804 <https://github.com/ros2/demos//issues/804>`_) (`#805 <https://github.com/ros2/demos//issues/805>`_)
+* topic_monitor: Fix mypy failure on missing/untyped matplotlib (`#794 <https://github.com/ros2/demos//issues/794>`_) (`#802 <https://github.com/ros2/demos//issues/802>`_)
+* Contributors: Michael Carroll, mergify[bot]
 
-0.38.0 (2026-05-07)
+0.37.9 (2026-07-06)
 -------------------
-* Fixed topic monitor demos (`#791 <https://github.com/ros2/demos/issues/791>`_)
-* Contributors: Alejandro Hernández Cordero
+* Fixed topic monitor demos (`#791 <https://github.com/ros2/demos/issues/791>`_) (`#792 <https://github.com/ros2/demos/issues/792>`_)
+* Contributors: mergify[bot]
 
 0.37.7 (2026-03-24)
 -------------------

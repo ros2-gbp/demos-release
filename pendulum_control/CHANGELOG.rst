@@ -2,76 +2,16 @@
 Changelog for package pendulum_control
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.38.2 (2026-12-09)
--------------------
-* pendulum_control: fix the flaky teleop test and the negative latency (`#827 <https://github.com/ros2/demos/issues/827>`_)
-  * pendulum_control: make the teleop setpoint delivery reliable
-  test_pendulum_teleop is flaky: pendulum_demo sometimes never receives
-  the setpoint that pendulum_teleop publishes.
-  The setpoint subscription of pendulum_demo was best effort and
-  transient local.  Fast DDS and Cyclone DDS do not send the messages
-  published before the match to a best effort subscription, even a
-  transient local one, so the message was only received if discovery
-  completed during the 500ms that pendulum_teleop slept before
-  publishing.
-  Make the setpoint subscription reliable, so that it does receive the
-  last published message.
-  In pendulum_teleop, replace the fixed sleeps with what they were
-  waiting for: wait for a subscription to be discovered before
-  publishing, and for the message to be acknowledged before exiting.
-  Exit with an error if either does not happen within 10 seconds.  Also
-  drop the executor, which had nothing to do.
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-  * pendulum_control: handle the executor sleep being interrupted
-  clock_nanosleep returns early with EINTR when a signal is delivered,
-  which happens with SIGINT on shutdown.  The iteration was then recorded
-  with a negative latency, which showed up as a negative minimum in the
-  statistics and was cast to an unsigned value in the RttestResults
-  message.
-  When the sleep is interrupted, stop spinning if rclcpp is shutting
-  down, and resume the sleep until the deadline otherwise.
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-  ---------
-  Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com>
-* pendulum_control: remove the dependencies on rttest and tlsf_cpp (`#824 <https://github.com/ros2/demos/issues/824>`_)
-  Move the small part of rttest that the demo uses into the package:
-  * RttExecutor now runs the fixed-period loop itself: it sleeps until an
-  absolute deadline, measures the wakeup latency and the pagefaults on
-  the executor thread, and accumulates the statistics incrementally, so
-  nothing is allocated while spinning.
-  * memory_lock.hpp provides lock_and_prefault_dynamic(), adapted from
-  rttest.
-  * pendulum_demo parses -i <iterations> itself (the only option the
-  tests and README use) and calls sched_setscheduler directly.
-  tlsf_cpp was only included; the TLSF allocator has not been wired in
-  since the AllocatorMemoryStrategy was removed, so drop it.
-  Also remove the prefault call on the physics thread (rttest returned
-  early there, since that thread never registered with it), unused
-  rttest includes in the teleop and logger, and the out-of-date malloc
-  section of the README. The final summary is now titled
-  "Real-time statistics".
-  The FastRTPS launch tests were skipped because the TLSF memory strategy
-  needed custom allocator support; with that gone they pass, so run them.
-  Replace the directory-wide include_directories() with
-  target_include_directories() on pendulum_demo, the only target that
-  uses the package headers.
-  Drop the per-RMW working directory for the pendulum test; it existed
-  only because rttest used to write a .csv file into the cwd, and the
-  test no longer writes any files.
-  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
-* Contributors: Chris Lalancette
+0.37.11 (2026-12-09)
+--------------------
 
-0.38.1 (2026-10-23)
--------------------
-* Use the SPDX identifier Apache-2.0 in license declarations (`#809 <https://github.com/ros2/demos//issues/809>`_)
-* granular rclcpp/rclcpp.hpp and include what you use (`#806 <https://github.com/ros2/demos//issues/806>`_)
-* Use std::endian (`#783 <https://github.com/ros2/demos//issues/783>`_)
-* Contributors: Alejandro Hernández Cordero, Maurice Alexander Purnawan, Michael Carroll
+0.37.10 (2026-10-23)
+--------------------
 
-0.38.0 (2026-05-07)
+0.37.9 (2026-07-06)
 -------------------
-* Removed AllocatorMemoryStrategy (`#784 <https://github.com/ros2/demos/issues/784>`_)
-* Contributors: Janosch Machowinski
+* fix: Removed AllocatorMemoryStrategy (`#784 <https://github.com/ros2/demos/issues/784>`_) (`#790 <https://github.com/ros2/demos/issues/790>`_)
+* Contributors: mergify[bot]
 
 0.37.7 (2026-03-24)
 -------------------

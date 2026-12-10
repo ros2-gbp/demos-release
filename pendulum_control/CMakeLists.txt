@@ -8,7 +8,12 @@ if(APPLE OR WIN32)
 endif()
 
 find_package(ament_cmake REQUIRED)
-find_package(ament_cmake_ros_core REQUIRED)
+
+# Default to C++17
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+endif()
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -16,30 +21,37 @@ endif()
 
 find_package(rclcpp REQUIRED)
 find_package(pendulum_msgs REQUIRED)
+find_package(rttest)
+find_package(tlsf_cpp)
+
+include_directories(include)
+
+if(NOT rttest_FOUND)
+  message(STATUS "rttest not found. pendulum_control package will not be built.")
+  return()
+endif()
 
 add_executable(pendulum_demo
   src/pendulum_demo.cpp)
-target_include_directories(pendulum_demo PRIVATE
-  "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-  "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>")
 target_link_libraries(pendulum_demo PRIVATE
   pendulum_msgs::pendulum_msgs
   rclcpp::rclcpp
-  ament_cmake_ros_core::ament_ros_defaults)
+  rttest::rttest
+  tlsf_cpp::tlsf_cpp)
 
 add_executable(pendulum_logger
   src/pendulum_logger.cpp)
 target_link_libraries(pendulum_logger PRIVATE
   pendulum_msgs::pendulum_msgs
   rclcpp::rclcpp
-  ament_cmake_ros_core::ament_ros_defaults)
+  rttest::rttest)
 
 add_executable(pendulum_teleop
   src/pendulum_teleop.cpp)
 target_link_libraries(pendulum_teleop PRIVATE
   pendulum_msgs::pendulum_msgs
   rclcpp::rclcpp
-  ament_cmake_ros_core::ament_ros_defaults)
+  rttest::rttest)
 
 install(TARGETS
   pendulum_demo
@@ -62,6 +74,17 @@ if(BUILD_TESTING)
 
   get_available_rmw_implementations(rmw_implementations)
   foreach(rmw_implementation ${rmw_implementations})
+    # FastRTPS doesn't (yet) support the use of custom allocators, so it will
+    # fail this test, which requires that no actual allocation happens during
+    # execution.
+    set(SKIP_TEST "")
+    if(
+      ${rmw_implementation} STREQUAL "rmw_fastrtps_cpp" OR
+      ${rmw_implementation} STREQUAL "rmw_fastrtps_dynamic_cpp"
+    )
+      set(SKIP_TEST "SKIP_TEST")
+    endif()
+
     set(RCLCPP_DEMO_PENDULUM_LOGGER_EXECUTABLE "${CMAKE_CURRENT_BINARY_DIR}/pendulum_logger")
     set(RCLCPP_DEMO_PENDULUM_DEMO_EXECUTABLE "${CMAKE_CURRENT_BINARY_DIR}/pendulum_demo")
     set(RCLCPP_DEMO_PENDULUM_TELEOP_EXECUTABLE "${CMAKE_CURRENT_BINARY_DIR}/pendulum_teleop")
@@ -85,6 +108,7 @@ if(BUILD_TESTING)
 
     set(rmw_implementation_env_var RMW_IMPLEMENTATION=${rmw_implementation})
 
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/test_pendulum__${rmw_implementation}")
     add_launch_test(
       "${CMAKE_CURRENT_BINARY_DIR}/test_pendulum__${rmw_implementation}.py"
       TARGET test_pendulum__${rmw_implementation}
@@ -92,6 +116,9 @@ if(BUILD_TESTING)
       ENV
       RCL_ASSERT_RMW_ID_MATCHES=${rmw_implementation}
       ${rmw_implementation_env_var}
+      # since the test generates a .csv file in the cwd
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/test_pendulum__${rmw_implementation}"
+      ${SKIP_TEST}
     )
     if(TEST test_pendulum__${rmw_implementation})
       set_tests_properties(test_pendulum__${rmw_implementation}
@@ -105,6 +132,7 @@ if(BUILD_TESTING)
       ENV
       RCL_ASSERT_RMW_ID_MATCHES=${rmw_implementation}
       ${rmw_implementation_env_var}
+      ${SKIP_TEST}
     )
     if(TEST test_pendulum_teleop__${rmw_implementation})
       set_tests_properties(test_pendulum_teleop__${rmw_implementation}

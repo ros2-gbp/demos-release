@@ -2,25 +2,26 @@
 Changelog for package lifecycle_py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.38.2 (2026-12-09)
--------------------
-* Add missing launch dependencies to lifecycle demos (`#821 <https://github.com/ros2/demos/issues/821>`_)
+0.37.11 (2026-12-09)
+--------------------
+* Add missing launch dependencies to lifecycle demos (`#821 <https://github.com/ros2/demos/issues/821>`_) (`#822 <https://github.com/ros2/demos/issues/822>`_)
   The lifecycle and lifecycle_py packages install launch files that
   import launch and launch_ros, but did not declare them as exec
   dependencies.
   The lifecycle_py launch file also runs the lifecycle_listener and
   lifecycle_service_client executables from the lifecycle package, which
   was only declared as a test dependency; make it an exec dependency.
+  (cherry picked from commit 57b55c573f5ba4b092ab94efa0e459be73bd67f9)
+  Co-authored-by: Chris Lalancette <clalancette@gmail.com>
   Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
-* Contributors: Chris Lalancette
+* Contributors: mergify[bot]
 
-0.38.1 (2026-10-23)
--------------------
-* Use the SPDX identifier Apache-2.0 in license declarations (`#809 <https://github.com/ros2/demos//issues/809>`_)
-* Run lifecycle_py/test with RMW isolation (`#798 <https://github.com/ros2/demos//issues/798>`_)
-* Contributors: Julien Enoch, Michael Carroll
+0.37.10 (2026-10-23)
+--------------------
+* Run lifecycle_py/test with RMW isolation (`#798 <https://github.com/ros2/demos//issues/798>`_) (`#799 <https://github.com/ros2/demos//issues/799>`_)
+* Contributors: mergify[bot]
 
-0.38.0 (2026-05-07)
+0.37.9 (2026-07-06)
 -------------------
 
 0.37.8 (2026-04-14)
