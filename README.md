@@ -1,3 +1,46 @@
+## demos (lyrical) - 0.37.11-1
+
+The packages in the `demos` repository were released into the `lyrical` distro by running `/usr/bin/bloom-release --rosdistro lyrical --track lyrical -y --no-web --override-release-repository-push-url https://github.com/ros2-gbp/demos-release.git demos` on `Thu, 10 Dec 2026 04:21:45 -0000`
+
+These packages were released:
+- `action_tutorials_cpp`
+- `action_tutorials_py`
+- `composition`
+- `demo_nodes_cpp`
+- `demo_nodes_cpp_native`
+- `demo_nodes_py`
+- `dummy_map_server`
+- `dummy_robot_bringup`
+- `dummy_sensors`
+- `image_tools`
+- `intra_process_demo`
+- `lifecycle`
+- `lifecycle_py`
+- `logging_demo`
+- `pendulum_control`
+- `pendulum_msgs`
+- `quality_of_service_demo_cpp`
+- `quality_of_service_demo_py`
+- `topic_monitor`
+- `topic_statistics_demo`
+
+Version of package(s) in repository `demos`:
+
+- upstream repository: https://github.com/ros2/demos.git
+- release repository: https://github.com/ros2-gbp/demos-release.git
+- rosdistro version: `0.37.10-1`
+- old version: `0.37.10-1`
+- new version: `0.37.11-1`
+
+Versions of tools used:
+
+- bloom version: `0.14.4`
+- catkin_pkg version: `1.1.1`
+- rosdep version: `0.27.0`
+- rosdistro version: `1.1.0`
+- vcstools version: `0.1.42`
+
+
 ## demos (rolling) - 0.38.2-1
 
 The packages in the `demos` repository were released into the `rolling` distro by running `/usr/bin/bloom-release --rosdistro rolling --track rolling -y --no-web --override-release-repository-push-url https://github.com/ros2-gbp/demos-release.git demos` on `Thu, 10 Dec 2026 04:14:53 -0000`
