@@ -13,12 +13,12 @@
 // limitations under the License.
 
 #include <cinttypes>
-#include <fstream>
-#include <string>
+#include <cstdio>
 
-#include "rclcpp/rclcpp.hpp"
-
-#include "rttest/utils.hpp"
+#include "rclcpp/executors.hpp"
+#include "rclcpp/node.hpp"
+#include "rclcpp/qos.hpp"
+#include "rclcpp/utilities.hpp"
 
 #include "pendulum_msgs/msg/joint_command.hpp"
 #include "pendulum_msgs/msg/joint_state.hpp"
@@ -34,7 +34,7 @@ int main(int argc, char * argv[])
   auto logger_node = rclcpp::Node::make_shared("pendulum_logger");
 
   auto logging_callback =
-    [](const pendulum_msgs::msg::RttestResults::SharedPtr msg) {
+    [](const pendulum_msgs::msg::RttestResults::ConstSharedPtr msg) {
       printf("Commanded motor angle: %f\n", msg->command.position);
       printf("Actual motor angle: %f\n", msg->state.position);
 

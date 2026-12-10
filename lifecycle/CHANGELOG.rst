@@ -2,26 +2,57 @@
 Changelog for package lifecycle
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.36.6 (2026-10-23)
+0.38.2 (2026-12-09)
 -------------------
-* Run tests with RMW isolation (`#795 <https://github.com/ros2/demos//issues/795>`_) (`#797 <https://github.com/ros2/demos//issues/797>`_)
-* Contributors: mergify[bot]
+* Add missing launch dependencies to lifecycle demos (`#821 <https://github.com/ros2/demos/issues/821>`_)
+  The lifecycle and lifecycle_py packages install launch files that
+  import launch and launch_ros, but did not declare them as exec
+  dependencies.
+  The lifecycle_py launch file also runs the lifecycle_listener and
+  lifecycle_service_client executables from the lifecycle package, which
+  was only declared as a test dependency; make it an exec dependency.
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Chris Lalancette
 
-0.36.5 (2026-03-24)
+0.38.1 (2026-10-23)
+-------------------
+* Use the SPDX identifier Apache-2.0 in license declarations (`#809 <https://github.com/ros2/demos//issues/809>`_)
+* granular rclcpp/rclcpp.hpp and include what you use (`#806 <https://github.com/ros2/demos//issues/806>`_)
+* Run tests with RMW isolation (`#795 <https://github.com/ros2/demos//issues/795>`_)
+* Use std::endian (`#783 <https://github.com/ros2/demos//issues/783>`_)
+* Contributors: Alejandro Hernández Cordero, Maurice Alexander Purnawan, Michael Carroll, yadunund
+
+0.38.0 (2026-05-07)
 -------------------
 
-0.36.4 (2026-01-09)
+0.37.7 (2026-03-24)
+-------------------
+* Use new ROSIDL aggregate CMake target (`#781 <https://github.com/ros2/demos//issues/781>`_)
+* Contributors: Emerson Knapp
+
+0.37.6 (2026-02-16)
+-------------------
+* Switching to example_interfaces (`#674 <https://github.com/ros2/demos/issues/674>`_)
+* Contributors: Lucas Wendland
+
+0.37.5 (2026-01-09)
 -------------------
 
-0.36.3 (2025-11-12)
+0.37.4 (2025-11-12)
 -------------------
-* r-simonelli/demos-lifecycle (`#750 <https://github.com/ros2/demos/issues/750>`_) (`#751 <https://github.com/ros2/demos/issues/751>`_)
-* Contributors: mergify[bot]
+* r-simonelli/demos-lifecycle (`#750 <https://github.com/ros2/demos/issues/750>`_)
+* Contributors: r-simonelli
 
-0.36.2 (2025-09-17)
+0.37.3 (2025-09-17)
 -------------------
 
-0.36.1 (2025-06-23)
+0.37.2 (2025-07-29)
+-------------------
+
+0.37.1 (2025-06-23)
+-------------------
+
+0.37.0 (2025-04-25)
 -------------------
 
 0.36.0 (2025-04-25)

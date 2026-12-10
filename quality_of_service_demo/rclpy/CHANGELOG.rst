@@ -2,24 +2,44 @@
 Changelog for package quality_of_service_demo_py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.36.6 (2026-10-23)
+0.38.2 (2026-12-09)
 -------------------
 
-0.36.5 (2026-03-24)
+0.38.1 (2026-10-23)
+-------------------
+* Delete args argument in some Python files (`#811 <https://github.com/ros2/demos//issues/811>`_) (`#814 <https://github.com/ros2/demos//issues/814>`_)
+* Use the SPDX identifier Apache-2.0 in license declarations (`#809 <https://github.com/ros2/demos//issues/809>`_)
+* Contributors: Damien LaRocque, Michael Carroll
+
+0.38.0 (2026-05-07)
 -------------------
 
-0.36.4 (2026-01-09)
+0.37.7 (2026-03-24)
 -------------------
 
-0.36.3 (2025-11-12)
+0.37.6 (2026-02-16)
+-------------------
+* Switching to example_interfaces (`#674 <https://github.com/ros2/demos/issues/674>`_)
+* Contributors: Lucas Wendland
+
+0.37.5 (2026-01-09)
 -------------------
 
-0.36.2 (2025-09-17)
+0.37.4 (2025-11-12)
 -------------------
-* fix setuptools deprecations (`#731 <https://github.com/ros2/demos/issues/731>`_) (`#739 <https://github.com/ros2/demos/issues/739>`_)
-* Contributors: mergify[bot]
 
-0.36.1 (2025-06-23)
+0.37.3 (2025-09-17)
+-------------------
+
+0.37.2 (2025-07-29)
+-------------------
+* fix setuptools deprecations (`#731 <https://github.com/ros2/demos/issues/731>`_)
+* Contributors: mosfet80
+
+0.37.1 (2025-06-23)
+-------------------
+
+0.37.0 (2025-04-25)
 -------------------
 
 0.36.0 (2025-04-25)

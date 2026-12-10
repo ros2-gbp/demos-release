@@ -16,15 +16,17 @@ import argparse
 from time import sleep
 
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.qos import QoSDurabilityPolicy, QoSHistoryPolicy, QoSReliabilityPolicy
 from rclpy.qos import QoSProfile
+from rclpy.signals import SignalHandlerOptions
 
 from std_msgs.msg import Header
 
 default_depth = 10
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument(
         'data_name', nargs='?', default='topic1',
@@ -59,65 +61,66 @@ def main():
     reliability_suffix = '_best_effort' if args.best_effort else ''
     topic_name = '{0}_data{1}'.format(args.data_name, reliability_suffix)
 
-    rclpy.init()
-    node = rclpy.create_node('%s_pub' % topic_name)
-    node_logger = node.get_logger()
+    # Let Python turn SIGINT into KeyboardInterrupt without rclpy shutting down the context,
+    # so that we can still tell the monitor that we are going offline.
+    with rclpy.init(signal_handler_options=SignalHandlerOptions.SIGTERM):
+        node = rclpy.create_node('%s_pub' % topic_name)
+        node_logger = node.get_logger()
 
-    qos_profile = QoSProfile(depth=args.depth)
+        qos_profile = QoSProfile(depth=args.depth)
 
-    if args.best_effort:
-        node_logger.info('Reliability: best effort')
-        qos_profile.reliability = QoSReliabilityPolicy.BEST_EFFORT
-    else:
-        node_logger.info('Reliability: reliable')
-        qos_profile.reliability = QoSReliabilityPolicy.RELIABLE
+        if args.best_effort:
+            node_logger.info('Reliability: best effort')
+            qos_profile.reliability = QoSReliabilityPolicy.BEST_EFFORT
+        else:
+            node_logger.info('Reliability: reliable')
+            qos_profile.reliability = QoSReliabilityPolicy.RELIABLE
 
-    if args.keep_all:
-        node_logger.info('History: keep all')
-        qos_profile.history = QoSHistoryPolicy.KEEP_ALL
-    else:
-        node_logger.info('History: keep last')
-        qos_profile.history = QoSHistoryPolicy.KEEP_LAST
+        if args.keep_all:
+            node_logger.info('History: keep all')
+            qos_profile.history = QoSHistoryPolicy.KEEP_ALL
+        else:
+            node_logger.info('History: keep last')
+            qos_profile.history = QoSHistoryPolicy.KEEP_LAST
 
-    node_logger.info('Depth: {0}'.format(args.depth))
+        node_logger.info('Depth: {0}'.format(args.depth))
 
-    if args.transient_local:
-        node_logger.info('Durability: transient local')
-        qos_profile.durability = QoSDurabilityPolicy.TRANSIENT_LOCAL
-    else:
-        node_logger.info('Durability: volatile')
-        qos_profile.durability = QoSDurabilityPolicy.VOLATILE
+        if args.transient_local:
+            node_logger.info('Durability: transient local')
+            qos_profile.durability = QoSDurabilityPolicy.TRANSIENT_LOCAL
+        else:
+            node_logger.info('Durability: volatile')
+            qos_profile.durability = QoSDurabilityPolicy.VOLATILE
 
-    data_pub = node.create_publisher(
-        Header, topic_name, qos_profile)
-    node_logger.info('Publishing on topic: {0}'.format(topic_name))
+        data_pub = node.create_publisher(
+            Header, topic_name, qos_profile)
+        node_logger.info('Publishing on topic: {0}'.format(topic_name))
 
-    node_logger.info('Payload size: {0}'.format(args.payload_size))
-    data = 'a' * args.payload_size
+        node_logger.info('Payload size: {0}'.format(args.payload_size))
+        data = 'a' * args.payload_size
 
-    msg = Header()
-    cycle_count = 0
+        msg = Header()
+        cycle_count = 0
 
-    def publish_msg(val):
-        msg.frame_id = '{0}_{1}'.format(val, data)
-        data_pub.publish(msg)
-        node_logger.info('Publishing: "{0}"'.format(val))
-
-    while rclpy.ok():
-        if args.end_after is not None and cycle_count >= args.end_after:
-            publish_msg(-1)
-            sleep(0.1)  # allow reliable messages to get re-sent if needed
-            return
-
-        publish_msg(cycle_count)
-        cycle_count += 1
+        def publish_msg(val: int) -> None:
+            msg.frame_id = '{0}_{1}'.format(val, data)
+            data_pub.publish(msg)
+            node_logger.info('Publishing: "{0}"'.format(val))
 
         try:
-            sleep(args.period)
-        except KeyboardInterrupt:
+            while rclpy.ok():
+                if args.end_after is not None and cycle_count >= args.end_after:
+                    break
+
+                publish_msg(cycle_count)
+                cycle_count += 1
+                sleep(args.period)
+        except (KeyboardInterrupt, ExternalShutdownException):
+            pass
+
+        if rclpy.ok():
             publish_msg(-1)
-            sleep(0.1)
-            raise
+            sleep(0.1)  # allow reliable messages to get re-sent if needed
 
 
 if __name__ == '__main__':

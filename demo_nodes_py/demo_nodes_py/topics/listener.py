@@ -12,11 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from example_interfaces.msg import String
+
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-
-from std_msgs.msg import String
 
 
 class Listener(Node):
@@ -29,9 +29,9 @@ class Listener(Node):
         self.get_logger().info('I heard: [%s]' % msg.data)
 
 
-def main(args=None):
+def main():
     try:
-        with rclpy.init(args=args):
+        with rclpy.init():
             node = Listener()
             rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):

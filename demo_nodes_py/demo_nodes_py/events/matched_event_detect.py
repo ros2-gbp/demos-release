@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from example_interfaces.msg import String
 import rclpy
 from rclpy.event_handler import PublisherEventCallbacks
 from rclpy.event_handler import QoSPublisherMatchedInfo
@@ -23,7 +24,6 @@ from rclpy.node import Node
 from rclpy.publisher import Publisher
 from rclpy.subscription import Subscription
 from rclpy.task import Future
-from std_msgs.msg import String
 
 """
 This demo program shows detected matched event.
@@ -133,9 +133,9 @@ class MultiPubNode(Node):
             self.destroy_publisher(pub)
 
 
-def main(args=None):
+def main():
     try:
-        with rclpy.init(args=args):
+        with rclpy.init():
             topic_name_for_detect_pub_matched_event = 'pub_topic_matched_event_detect'
             topic_name_for_detect_sub_matched_event = 'sub_topic_matched_event_detect'
 

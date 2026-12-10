@@ -2,26 +2,64 @@
 Changelog for package demo_nodes_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.36.6 (2026-10-23)
+0.38.2 (2026-12-09)
+-------------------
+* Define get_rcl_allocator() for the custom allocator tutorial (`#823 <https://github.com/ros2/demos/issues/823>`_)
+  `rclcpp` is removing the deprecated conversion of C++ allocators to
+  rcl allocators, since it is not valid, so allocators other than
+  `std::allocator<void>` need to define `rcl_allocator_t
+  get_rcl_allocator()`, as recommended since
+  https://github.com/ros2/rclcpp/pull/3058 (Lyrical). This allocator
+  uses `malloc()` and `free()`, so its rcl allocator can count calls and
+  forward them.
+* Contributors: Christophe Bedard
+
+0.38.1 (2026-10-23)
+-------------------
+* demo_nodes_cpp: provide get_rcl_allocator() for the pmr allocator tutorial (`#817 <https://github.com/ros2/demos//issues/817>`_)
+* Use the SPDX identifier Apache-2.0 in license declarations (`#809 <https://github.com/ros2/demos//issues/809>`_)
+* granular rclcpp/rclcpp.hpp and include what you use (`#806 <https://github.com/ros2/demos//issues/806>`_)
+* Use std::endian (`#783 <https://github.com/ros2/demos//issues/783>`_)
+* Contributors: Alejandro Hernández Cordero, Maurice Alexander Purnawan, Michael Carroll
+
+0.38.0 (2026-05-07)
+-------------------
+* Removed AllocatorMemoryStrategy (`#784 <https://github.com/ros2/demos/issues/784>`_)
+* Contributors: Janosch Machowinski
+
+0.37.7 (2026-03-24)
+-------------------
+* Use new ROSIDL aggregate CMake target (`#781 <https://github.com/ros2/demos//issues/781>`_)
+* add child logger under parent node, with different log levels. (`#772 <https://github.com/ros2/demos//issues/772>`_)
+* Contributors: Emerson Knapp, Tomoya Fujita
+
+0.37.6 (2026-02-16)
+-------------------
+* Switching to example_interfaces (`#674 <https://github.com/ros2/demos/issues/674>`_)
+* Contributors: Lucas Wendland
+
+0.37.5 (2026-01-09)
 -------------------
 
-0.36.5 (2026-03-24)
+0.37.4 (2025-11-12)
+-------------------
+* Update subscription callback signatures (`#754 <https://github.com/ros2/demos/issues/754>`_)
+* Contributors: mini-1235
+
+0.37.3 (2025-09-17)
 -------------------
 
-0.36.4 (2026-01-09)
+0.37.2 (2025-07-29)
 -------------------
 
-0.36.3 (2025-11-12)
+0.37.1 (2025-06-23)
 -------------------
+* Use EnableRmwIsolation in launch tests (`#724 <https://github.com/ros2/demos/issues/724>`_)
+* fix typo in docs demo_nodes_cpp (`#715 <https://github.com/ros2/demos/issues/715>`_)
+* Contributors: Khaled Gabr, Scott K Logan
 
-0.36.2 (2025-09-17)
+0.37.0 (2025-04-25)
 -------------------
-
-0.36.1 (2025-06-23)
--------------------
-* Use EnableRmwIsolation in launch tests (`#724 <https://github.com/ros2/demos/issues/724>`_) (`#725 <https://github.com/ros2/demos/issues/725>`_)
-* fix typo in docs demo_nodes_cpp (`#715 <https://github.com/ros2/demos/issues/715>`_) (`#716 <https://github.com/ros2/demos/issues/716>`_)
-* Contributors: mergify[bot]
 
 0.36.0 (2025-04-25)
 -------------------

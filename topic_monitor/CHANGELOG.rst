@@ -2,27 +2,65 @@
 Changelog for package topic_monitor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.36.6 (2026-10-23)
+0.38.2 (2026-12-09)
+-------------------
+* Handle ExternalShutdownException. (`#828 <https://github.com/ros2/demos/issues/828>`_)
+  Catch ExternalShutdownException (and KeyboardInterrupt) in the
+  topic_monitor scripts so that they exit cleanly on SIGINT/SIGTERM
+  instead of printing a traceback.
+  In data_publisher, only install the rclpy SIGTERM handler, so that
+  SIGINT becomes a plain KeyboardInterrupt while the context is still
+  valid.  That lets us publish the final -1 "offline" message outside
+  of the exception handler, from the same place as the --end-after
+  path, without racing against the context being shut down.
+  While we are in here, switch data_publisher to the rclpy.init()
+  context manager so the context is always shut down on exit.
+  Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com>
+* Contributors: Chris Lalancette
+
+0.38.1 (2026-10-23)
+-------------------
+* Use the SPDX identifier Apache-2.0 in license declarations (`#809 <https://github.com/ros2/demos//issues/809>`_)
+* add python3-matplotlib in exec_depend. (`#804 <https://github.com/ros2/demos//issues/804>`_)
+* topic_monitor: Fix mypy failure on missing/untyped matplotlib (`#794 <https://github.com/ros2/demos//issues/794>`_)
+* Contributors: Michael Carroll, Tomoya Fujita
+
+0.38.0 (2026-05-07)
+-------------------
+* Fixed topic monitor demos (`#791 <https://github.com/ros2/demos/issues/791>`_)
+* Contributors: Alejandro Hernández Cordero
+
+0.37.7 (2026-03-24)
+-------------------
+* Add mypy config (`#776 <https://github.com/ros2/demos//issues/776>`_)
+* Contributors: Dan Mascarenhas
+
+0.37.6 (2026-02-16)
+-------------------
+* Switching to example_interfaces (`#674 <https://github.com/ros2/demos/issues/674>`_)
+* Contributors: Lucas Wendland
+
+0.37.5 (2026-01-09)
 -------------------
 
-0.36.5 (2026-03-24)
+0.37.4 (2025-11-12)
 -------------------
 
-0.36.4 (2026-01-09)
+0.37.3 (2025-09-17)
 -------------------
 
-0.36.3 (2025-11-12)
+0.37.2 (2025-07-29)
 -------------------
+* fix setuptools deprecations (`#733 <https://github.com/ros2/demos/issues/733>`_)
+* Contributors: mosfet80
 
-0.36.2 (2025-09-17)
+0.37.1 (2025-06-23)
 -------------------
-* fix setuptools deprecations (`#733 <https://github.com/ros2/demos/issues/733>`_) (`#736 <https://github.com/ros2/demos/issues/736>`_)
+* Update README.md (`#718 <https://github.com/ros2/demos/issues/718>`_) (`#719 <https://github.com/ros2/demos/issues/719>`_)
 * Contributors: mergify[bot]
 
-0.36.1 (2025-06-23)
+0.37.0 (2025-04-25)
 -------------------
-* Update README.md (`#718 <https://github.com/ros2/demos/issues/718>`_)
-* Contributors: Alejandro Hernández Cordero
 
 0.36.0 (2025-04-25)
 -------------------

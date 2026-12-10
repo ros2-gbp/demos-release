@@ -13,17 +13,32 @@
 // limitations under the License.
 
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <limits>
 #include <list>
 #include <memory>
 #include <memory_resource>
-#include <stdexcept>
+#include <new>
 #include <string>
 #include <utility>
 
-#include "rclcpp/rclcpp.hpp"
 #include "rclcpp/allocator/allocator_common.hpp"
-#include "rclcpp/strategies/allocator_memory_strategy.hpp"
-#include "std_msgs/msg/u_int32.hpp"
+#include "rclcpp/contexts/default_context.hpp"
+#include "rclcpp/executor_options.hpp"
+#include "rclcpp/executors/single_threaded_executor.hpp"
+#include "rclcpp/message_memory_strategy.hpp"
+#include "rclcpp/node.hpp"
+#include "rclcpp/node_options.hpp"
+#include "rclcpp/publisher_options.hpp"
+#include "rclcpp/subscription_options.hpp"
+#include "rclcpp/utilities.hpp"
+
+#include "example_interfaces/msg/u_int32.hpp"
+#include "rcl/allocator.h"
 
 using namespace std::chrono_literals;
 
@@ -113,15 +128,102 @@ NOINLINE void operator delete(void * ptr) noexcept
   }
 }
 
+// rclcpp needs a C-style rcl allocator, but rcl's deallocate does not pass the block size that
+// std::pmr::memory_resource::deallocate requires. So get_rcl_allocator() stores each block's
+// size in a header in front of it.
+template<typename T = void>
+struct PmrAllocator : std::pmr::polymorphic_allocator<T>
+{
+  using std::pmr::polymorphic_allocator<T>::polymorphic_allocator;
+
+  template<typename U>
+  PmrAllocator(const PmrAllocator<U> & other) noexcept  // NOLINT(runtime/explicit)
+  : std::pmr::polymorphic_allocator<T>(other.resource()) {}
+
+  template<typename U>
+  struct rebind
+  {
+    using other = PmrAllocator<U>;
+  };
+
+  rcl_allocator_t get_rcl_allocator() const
+  {
+    rcl_allocator_t rcl_allocator = rcl_get_default_allocator();
+    rcl_allocator.allocate = &allocate_block;
+    rcl_allocator.deallocate = &deallocate_block;
+    rcl_allocator.reallocate = &reallocate_block;
+    rcl_allocator.zero_allocate = &zero_allocate_block;
+    rcl_allocator.state = this->resource();
+    return rcl_allocator;
+  }
+
+private:
+  static constexpr size_t header = alignof(std::max_align_t);
+
+  // Called from C, so like malloc they return nullptr instead of throwing.
+  static void * allocate_block(size_t size, void * state) noexcept
+  {
+    if (size > (std::numeric_limits<size_t>::max)() - header) {
+      return nullptr;
+    }
+    try {
+      auto resource = static_cast<std::pmr::memory_resource *>(state);
+      auto base = static_cast<char *>(resource->allocate(header + size, header));
+      std::memcpy(base, &size, sizeof(size));
+      return base + header;
+    } catch (...) {
+      return nullptr;
+    }
+  }
+
+  static void deallocate_block(void * pointer, void * state) noexcept
+  {
+    if (pointer == nullptr) {
+      return;
+    }
+    auto base = static_cast<char *>(pointer) - header;
+    size_t size;
+    std::memcpy(&size, base, sizeof(size));
+    static_cast<std::pmr::memory_resource *>(state)->deallocate(base, header + size, header);
+  }
+
+  static void * reallocate_block(void * pointer, size_t size, void * state) noexcept
+  {
+    void * new_pointer = allocate_block(size, state);
+    if (new_pointer == nullptr) {
+      // like realloc: on failure the original block is left untouched
+      return nullptr;
+    }
+    if (pointer != nullptr) {
+      size_t old_size;
+      std::memcpy(&old_size, static_cast<char *>(pointer) - header, sizeof(old_size));
+      std::memcpy(new_pointer, pointer, old_size < size ? old_size : size);
+      deallocate_block(pointer, state);
+    }
+    return new_pointer;
+  }
+
+  static void * zero_allocate_block(size_t count, size_t size, void * state) noexcept
+  {
+    if (size != 0 && count > (std::numeric_limits<size_t>::max)() / size) {
+      return nullptr;
+    }
+    void * pointer = allocate_block(count * size, state);
+    if (pointer != nullptr) {
+      std::memset(pointer, 0, count * size);
+    }
+    return pointer;
+  }
+};
+
 int main(int argc, char ** argv)
 {
-  using rclcpp::memory_strategies::allocator_memory_strategy::AllocatorMemoryStrategy;
-  using Alloc = std::pmr::polymorphic_allocator<void>;
+  using Alloc = PmrAllocator<void>;
   using MessageAllocTraits =
-    rclcpp::allocator::AllocRebind<std_msgs::msg::UInt32, Alloc>;
+    rclcpp::allocator::AllocRebind<example_interfaces::msg::UInt32, Alloc>;
   using MessageAlloc = MessageAllocTraits::allocator_type;
-  using MessageDeleter = rclcpp::allocator::Deleter<MessageAlloc, std_msgs::msg::UInt32>;
-  using MessageUniquePtr = std::unique_ptr<std_msgs::msg::UInt32, MessageDeleter>;
+  using MessageDeleter = rclcpp::allocator::Deleter<MessageAlloc, example_interfaces::msg::UInt32>;
+  using MessageUniquePtr = std::unique_ptr<example_interfaces::msg::UInt32, MessageDeleter>;
   rclcpp::init(argc, argv);
 
   rclcpp::Node::SharedPtr node;
@@ -163,7 +265,7 @@ int main(int argc, char ** argv)
   }
 
   uint32_t counter = 0;
-  auto callback = [&counter](std_msgs::msg::UInt32::ConstSharedPtr msg) -> void
+  auto callback = [&counter](example_interfaces::msg::UInt32::ConstSharedPtr msg) -> void
     {
       (void)msg;
       ++counter;
@@ -174,24 +276,18 @@ int main(int argc, char ** argv)
   auto alloc = std::make_shared<Alloc>(&mem_resource);
   rclcpp::PublisherOptionsWithAllocator<Alloc> publisher_options;
   publisher_options.allocator = alloc;
-  auto publisher = node->create_publisher<std_msgs::msg::UInt32>(
+  auto publisher = node->create_publisher<example_interfaces::msg::UInt32>(
     "allocator_tutorial", 10, publisher_options);
 
   rclcpp::SubscriptionOptionsWithAllocator<Alloc> subscription_options;
   subscription_options.allocator = alloc;
   auto msg_mem_strat = std::make_shared<
     rclcpp::message_memory_strategy::MessageMemoryStrategy<
-      std_msgs::msg::UInt32, Alloc>>(alloc);
-  auto subscriber = node->create_subscription<std_msgs::msg::UInt32>(
+      example_interfaces::msg::UInt32, Alloc>>(alloc);
+  auto subscriber = node->create_subscription<example_interfaces::msg::UInt32>(
     "allocator_tutorial", 10, callback, subscription_options, msg_mem_strat);
 
-  // Create a MemoryStrategy, which handles the allocations made by the Executor during the
-  // execution path, and inject the MemoryStrategy into the Executor.
-  std::shared_ptr<rclcpp::memory_strategy::MemoryStrategy> memory_strategy =
-    std::make_shared<AllocatorMemoryStrategy<Alloc>>(alloc);
-
   rclcpp::ExecutorOptions options;
-  options.memory_strategy = memory_strategy;
   rclcpp::executors::SingleThreadedExecutor executor(options);
 
   // Add our node to the executor.
